@@ -7,14 +7,15 @@ const user = page.props.auth?.user;
 const sidebarOpen = ref(false);
 
 const nav = [
-    { name: 'Tableau de bord', icon: '🏠', href: route('workspace.dashboard'), active: () => route().current('workspace.dashboard') },
-    { name: 'Membres',         icon: '👥', href: '#', disabled: true },
-    { name: 'Commissions',     icon: '🧩', href: '#', disabled: true },
-    { name: 'Campagnes',       icon: '💰', href: '#', disabled: true },
+    { name: 'Tableau de bord', icon: '🏠', href: route('workspace.dashboard'),       active: () => route().current('workspace.dashboard') },
+    { name: 'Membres',         icon: '👥', href: route('workspace.members.index'),   active: () => route().current('workspace.members.*') },
+    { name: 'Commissions',     icon: '🧩', href: route('workspace.commissions.index'), active: () => route().current('workspace.commissions.*') },
+    { name: 'Campagnes',       icon: '💰', href: route('workspace.campaigns.index'), active: () => route().current('workspace.campaigns.*') },
     { name: 'Finances',        icon: '📊', href: '#', disabled: true },
     { name: 'Communication',   icon: '📢', href: '#', disabled: true },
     { name: 'Votes',           icon: '🗳️', href: '#', disabled: true },
     { name: 'Documents',       icon: '📁', href: '#', disabled: true },
+    { name: 'Paramètres',      icon: '⚙️', href: route('workspace.settings.index'), active: () => route().current('workspace.settings.*') },
 ];
 
 const logout = () => router.post(route('logout'));

@@ -4,7 +4,11 @@ use App\Http\Controllers\Admin\AssociationController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboard;
 use App\Http\Controllers\Member\OtpAuthController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Workspace\CampaignController;
+use App\Http\Controllers\Workspace\CommissionController;
 use App\Http\Controllers\Workspace\DashboardController as WorkspaceDashboard;
+use App\Http\Controllers\Workspace\MemberController;
+use App\Http\Controllers\Workspace\SettingsController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -74,8 +78,25 @@ Route::middleware(['auth', 'verified', 'association'])
     ->group(function () {
         Route::get('/', WorkspaceDashboard::class)->name('dashboard');
 
-        // Phase 1+ : Route::resource('members', MemberController::class);
-        // Phase 1+ : Route::resource('campaigns', CampaignController::class);
+        // ── Phase 1 : Membres + Commissions + Campagnes ──
+        // Import / Export AVANT le resource (sinon /members/import est attrapé par /members/{member})
+        Route::get('members/import',        [MemberController::class, 'importForm'])->name('members.import.form');
+        Route::post('members/import',       [MemberController::class, 'import'])->name('members.import');
+        Route::get('members/import/template', [MemberController::class, 'downloadTemplate'])->name('members.import.template');
+        Route::get('members/export',        [MemberController::class, 'export'])->name('members.export');
+        Route::resource('members', MemberController::class)->except('show');
+
+        Route::resource('commissions', CommissionController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        Route::resource('campaigns', CampaignController::class);
+        Route::patch('campaigns/{campaign}/status', [CampaignController::class, 'toggleStatus'])
+            ->name('campaigns.toggle-status');
+
+        // ── Phase 1.5 : Settings asso ──
+        Route::get('settings',         [SettingsController::class, 'index'])->name('settings.index');
+        Route::post('settings',        [SettingsController::class, 'update'])->name('settings.update');
+        Route::delete('settings/logo', [SettingsController::class, 'removeLogo'])->name('settings.logo.remove');
+
         // Phase 2+ : Route::get('finances', [FinanceController::class, 'index'])->name('finances');
         // Phase 3+ : Route::resource('votes', VoteController::class);
     });

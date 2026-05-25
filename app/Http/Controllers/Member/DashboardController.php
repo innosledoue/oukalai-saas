@@ -18,6 +18,15 @@ class DashboardController extends Controller
         $user = $request->user();
         $association = $user->association;
 
+        // Payload encodé dans le QR : permet à un admin de scanner et vérifier l'appartenance
+        // Format : OUKALAI:{asso_slug}:{membership_number}:{phone_last_4}
+        $qrPayload = sprintf(
+            'OUKALAI:%s:%s:%s',
+            $association?->slug ?? 'na',
+            $user->membership_number ?? 'na',
+            substr($user->phone ?? '', -4)
+        );
+
         return Inertia::render('Member/Dashboard', [
             'member' => [
                 'id'                => $user->id,
@@ -33,6 +42,7 @@ class DashboardController extends Controller
                 'logo_url'      => $association->logo_url,
                 'primary_color' => $association->primary_color,
             ] : null,
+            'qrPayload' => $qrPayload,
         ]);
     }
 }

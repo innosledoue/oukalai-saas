@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PhoneNormalizer;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +48,13 @@ class User extends Authenticatable
     public function commission(): BelongsTo
     {
         return $this->belongsTo(Commission::class);
+    }
+
+    // ── Mutators ─────────────────────────────────────────────────
+    /** Normalise systématiquement le numéro de téléphone au format E.164 +225XXXXXXXXXX */
+    public function setPhoneAttribute(?string $value): void
+    {
+        $this->attributes['phone'] = PhoneNormalizer::normalize($value);
     }
 
     // ── Accessors ────────────────────────────────────────────────

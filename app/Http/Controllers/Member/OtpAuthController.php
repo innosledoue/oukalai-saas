@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Member;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\OtpService;
+use App\Support\PhoneNormalizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -54,7 +56,11 @@ class OtpAuthController extends Controller
         // Vérifie que le user existe (sinon on refuse pour ne pas spammer)
         $user = User::where('phone', $phone)->first();
         if (! $user || ! $user->is_active) {
-            // Réponse volontairement vague (anti-énumération)
+            // Log de debug en dev : facilite le diagnostic d'un numéro mal renseigné.
+            // En prod, ce log permet quand même de tracer les tentatives sans révéler au client.
+            Log::warning("[OTP] Numéro non trouvé ou inactif : entré='{$data['phone']}' normalisé='{$phone}'");
+
+            // Réponse volontairement vague côté UI (anti-énumération)
             return redirect()->route('member.otp.verify.form', ['phone' => $phone])
                 ->with('info', 'Si ce numéro est enregistré, un code vous a été envoyé.');
         }
@@ -114,15 +120,9 @@ class OtpAuthController extends Controller
         return redirect()->route('member.login');
     }
 
-    /** Normalise le numéro : retire espaces, met +225 par défaut si manquant. */
+    /** Normalise le numéro via le helper centralisé (même règles que User::setPhoneAttribute). */
     protected function normalizePhone(string $raw): string
     {
-        $clean = preg_replace('/\s+/', '', $raw);
-        if (! str_starts_with($clean, '+')) {
-            // Si commence par 0, on retire le 0 (numéro local CI sur 10 chiffres récents)
-            $clean = ltrim($clean, '0');
-            $clean = '+225' . $clean;
-        }
-        return $clean;
+        return PhoneNormalizer::normalize($raw) ?? $raw;
     }
 }

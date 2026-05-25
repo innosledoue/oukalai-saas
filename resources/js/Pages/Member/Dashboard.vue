@@ -2,7 +2,7 @@
 import { Head } from '@inertiajs/vue3';
 import MemberLayout from '@/Layouts/MemberLayout.vue';
 
-defineProps<{
+const props = defineProps<{
     member: {
         id: number;
         name: string;
@@ -12,7 +12,11 @@ defineProps<{
         avatar_url: string;
     };
     association: { id: number; name: string; logo_url: string | null; primary_color: string } | null;
+    qrPayload: string;
 }>();
+
+// QR Code via API publique (180x180, marge 1, dark gris foncé sur blanc)
+const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=2&color=0F172A&data=${encodeURIComponent(props.qrPayload)}`;
 
 const statusMap: Record<string, { label: string; color: string }> = {
     active:    { label: 'À jour',     color: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
@@ -43,6 +47,18 @@ const statusMap: Record<string, { label: string; color: string }> = {
                 <span>🏛️</span>
                 <span>{{ association.name }}</span>
             </div>
+        </div>
+
+        <!-- QR Code carte digitale -->
+        <div class="mt-6 rounded-2xl border bg-white p-5 text-center shadow-sm">
+            <div class="mb-3 text-xs uppercase tracking-wider text-slate-500">📱 Carte digitale</div>
+            <div class="mx-auto inline-block rounded-xl border-2 border-slate-100 bg-white p-3">
+                <img :src="qrUrl" alt="QR Code carte membre" width="200" height="200" class="block" />
+            </div>
+            <p class="mt-3 text-xs text-slate-500">
+                Présentez ce code à un administrateur pour prouver votre appartenance à l'association.
+            </p>
+            <p class="mt-2 font-mono text-[10px] text-slate-400">{{ qrPayload }}</p>
         </div>
 
         <!-- Phase 0 placeholder -->
